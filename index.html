@@ -4202,16 +4202,33 @@
     // =========================================================================
     // 6. ІНІЦІАЛІЗАЦІЯ
     // =========================================================================
+    if (window.history && 'scrollRestoration' in window.history) {
+      try {
+        window.history.scrollRestoration = 'manual';
+      } catch (e) {}
+    }
+
     renderCategoryTabs();
     renderCatalogGrid();
     updateDynamicSetPrices();
     updateCartUI();
     initScrollSpy();
 
-    const startHash = window.location.hash.replace('#', '');
-    if (allSectionIds.includes(startHash) && startHash !== 'home') {
-      setTimeout(() => window.scrollToSection(startHash, false, false), 80);
+    const resetToHomeTop = () => {
+      if (canvasStage) canvasStage.scrollTop = 0;
+      window.scrollTo(0, 0);
+      setActiveNavSection('home');
+    };
+
+    if (window.location.hash && window.location.hash !== '#home' && window.history && typeof window.history.replaceState === 'function') {
+      try {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      } catch (e) {}
     }
+
+    resetToHomeTop();
+    requestAnimationFrame(resetToHomeTop);
+    window.addEventListener('load', resetToHomeTop, { once: true });
 
     syncWithGoogleSheet(false);
   </script>
